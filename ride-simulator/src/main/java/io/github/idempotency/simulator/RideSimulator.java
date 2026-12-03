@@ -33,17 +33,31 @@ public class RideSimulator {
 
     private final RideClient client;
     private final SimulatorProperties properties;
+    private final SimulatorStats stats;
     private final RandomGenerator random;
     private final Sleeper sleeper;
 
     @Autowired
-    public RideSimulator(RideClient client, SimulatorProperties properties) {
-        this(client, properties, RandomGenerator.getDefault(), Sleeper.THREAD);
+    public RideSimulator(RideClient client, SimulatorProperties properties, SimulatorStats stats) {
+        this(client, properties, stats, RandomGenerator.getDefault(), Sleeper.THREAD);
+    }
+
+    RideSimulator(RideClient client, SimulatorProperties properties) {
+        this(client, properties, new SimulatorStats());
     }
 
     RideSimulator(RideClient client, SimulatorProperties properties, RandomGenerator random, Sleeper sleeper) {
+        this(client, properties, new SimulatorStats(), random, sleeper);
+    }
+
+    RideSimulator(RideClient client,
+                  SimulatorProperties properties,
+                  SimulatorStats stats,
+                  RandomGenerator random,
+                  Sleeper sleeper) {
         this.client = Objects.requireNonNull(client, "client cannot be null");
         this.properties = Objects.requireNonNull(properties, "properties cannot be null");
+        this.stats = Objects.requireNonNull(stats, "stats cannot be null");
         this.random = Objects.requireNonNull(random, "random cannot be null");
         this.sleeper = Objects.requireNonNull(sleeper, "sleeper cannot be null");
     }
@@ -52,21 +66,26 @@ public class RideSimulator {
      * @return the definitive answer, or empty when none came within {@link #MAX_ATTEMPTS} attempts
      */
     public Optional<BookingAnswer> bookOnce() {
+        stats.recordBooking();
         String rider = properties.riders().get(random.nextInt(properties.riders().size()));
         UUID key = UUID.randomUUID();
         String body = randomRide();
         boolean loseFirstAnswer = random.nextDouble() < FAILURE_RATE;
         Duration backoff = FIRST_BACKOFF;
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            stats.recordAttempt();
             Optional<BookingAnswer> answer = Optional.empty();
             if (attempt == 1 && loseFirstAnswer) {
                 client.bookAndHangUp(rider, key, body);
+                stats.recordFirstAnswerLost();
             } else {
                 answer = Optional.of(client.book(rider, key, body));
             }
             if (answer.isPresent() && answer.get().isDefinitive()) {
+                BookingAnswer definitive = answer.get();
+                stats.recordDefinitiveAnswer(definitive.status());
                 log.info("Booking {} for {} answered {} after {} attempt(s): {}",
-                        key, rider, answer.get().status(), attempt, answer.get().body());
+                        key, rider, definitive.status(), attempt, definitive.body());
                 return answer;
             }
             log.info("Booking {} for {} attempt {} got {}, retrying under the same key",
@@ -74,6 +93,7 @@ public class RideSimulator {
             sleeper.sleep(backoff);
             backoff = backoff.multipliedBy(2);
         }
+        stats.recordNoDefinitiveAnswer();
         log.warn("Booking {} for {} got no definitive answer in {} attempts", key, rider, MAX_ATTEMPTS);
         return Optional.empty();
     }
