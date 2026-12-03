@@ -110,11 +110,11 @@ class RideSimulatorUnitTest {
         assertThat(pauses).hasSize(MAX_ATTEMPTS).last().isEqualTo(Duration.ofMillis(200L << (MAX_ATTEMPTS - 1)));
     }
 
-    @Test
+        @Test
     @DisplayName("UT constructor when client is null should throw NullPointerException")
     void constructor_whenClientIsNull_shouldThrowNullPointerException() {
         // when / then
-        assertThatThrownBy(() -> new RideSimulator(null, PROPERTIES))
+        assertThatThrownBy(() -> new RideSimulator(null, PROPERTIES, stats))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessage("client cannot be null");
     }
@@ -123,7 +123,7 @@ class RideSimulatorUnitTest {
     @DisplayName("UT constructor when properties is null should throw NullPointerException")
     void constructor_whenPropertiesIsNull_shouldThrowNullPointerException() {
         // when / then
-        assertThatThrownBy(() -> new RideSimulator(client, null))
+        assertThatThrownBy(() -> new RideSimulator(client, null, stats))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessage("properties cannot be null");
     }
@@ -132,7 +132,7 @@ class RideSimulatorUnitTest {
     @DisplayName("UT constructor when random is null should throw NullPointerException")
     void constructor_whenRandomIsNull_shouldThrowNullPointerException() {
         // when / then
-        assertThatThrownBy(() -> new RideSimulator(client, PROPERTIES, null, pauses::add))
+        assertThatThrownBy(() -> new RideSimulator(client, PROPERTIES, stats, null, pauses::add))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessage("random cannot be null");
     }
@@ -141,7 +141,7 @@ class RideSimulatorUnitTest {
     @DisplayName("UT constructor when sleeper is null should throw NullPointerException")
     void constructor_whenSleeperIsNull_shouldThrowNullPointerException() {
         // when / then
-        assertThatThrownBy(() -> new RideSimulator(client, PROPERTIES, new ScriptedRandom(0, 0.9), null))
+        assertThatThrownBy(() -> new RideSimulator(client, PROPERTIES, stats, new ScriptedRandom(0, 0.9), null))
                 .isInstanceOf(NullPointerException.class)
                 .hasMessage("sleeper cannot be null");
     }

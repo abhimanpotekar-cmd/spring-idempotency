@@ -36,10 +36,13 @@ class SimulatorRunnerUnitTest {
         private final AtomicInteger bookings = new AtomicInteger();
 
         private CountingSimulator(int interruptOn) {
-            super(new RecordingRideClient(), new SimulatorProperties("http://localhost:8080", List.of("a@example.com")));
+            super(
+                    new RecordingRideClient(),
+                    new SimulatorProperties("http://localhost:8080", List.of("a@example.com")),
+                    new SimulatorStats()
+            );
             this.interruptOn = interruptOn;
         }
-
         int bookings() {
             return bookings.get();
         }

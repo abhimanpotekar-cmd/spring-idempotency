@@ -42,14 +42,6 @@ public class RideSimulator {
         this(client, properties, stats, RandomGenerator.getDefault(), Sleeper.THREAD);
     }
 
-    RideSimulator(RideClient client, SimulatorProperties properties) {
-        this(client, properties, new SimulatorStats());
-    }
-
-    RideSimulator(RideClient client, SimulatorProperties properties, RandomGenerator random, Sleeper sleeper) {
-        this(client, properties, new SimulatorStats(), random, sleeper);
-    }
-
     RideSimulator(RideClient client,
                   SimulatorProperties properties,
                   SimulatorStats stats,
